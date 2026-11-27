@@ -1,3 +1,5 @@
+name: vae
+
 pointwise:
   imputation:
     name: simple

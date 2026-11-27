@@ -2,7 +2,7 @@ name: ae
 type: default
 
 batch_size: 32
-epochs: 5
+epochs: 6
 
 
 optimizer:

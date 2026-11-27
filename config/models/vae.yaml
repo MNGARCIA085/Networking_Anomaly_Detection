@@ -1,3 +1,5 @@
+name: vae
+
 encoder_dims: [8, 4]
 latent_dim: 2
 decoder_dims: [4, 8]

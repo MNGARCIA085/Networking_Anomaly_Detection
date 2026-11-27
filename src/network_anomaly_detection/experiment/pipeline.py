@@ -98,13 +98,13 @@ class ExperimentPipeline:
         # tags
         self.logger.log_tags({
             "run_type": "train",
-            "model_type": cfg["name"],
+            "model_type": cfg["models"]["name"],
             "status": "running",
         })
 
         # common and important params
         self.logger.log_params({
-            "model": cfg["name"],
+            "model": cfg["models"]["name"],
         })
 
         # metadata
@@ -134,7 +134,7 @@ class ExperimentPipeline:
 
         # Model
         model = build_model(
-            name=cfg['name'],
+            name=cfg["models"]['name'],
             cfg=cfg['models'],
             input_shape=X_train.shape[1:],
         )
@@ -152,7 +152,7 @@ class ExperimentPipeline:
 
         # Trainer; the trainer owns the framework-specific training details.
         trainer = build_trainer(
-            name=cfg['name'],
+            name=cfg['training']['name'],
             model=model,
             cfg=cfg['training'],
             checkpoint_dir=self.logger.checkpoint_dir(),
@@ -212,7 +212,7 @@ class ExperimentPipeline:
             predictions=predictions,
         )
 
-        self.logger.log_candidate_model(model, metrics, cfg["name"])
+        self.logger.log_candidate_model(model, metrics, cfg["models"]["name"])
         self.logger.log_tags({"status": "finished"})
 
         return {
@@ -302,7 +302,7 @@ class ExperimentPipeline:
             # 4. Reconstruct the model and adapt its input
             # ---------------------------------------------------------
             model = build_model(
-                name=cfg['name'],
+                name=cfg['models']['name'],
                 cfg=cfg['models'],
                 input_shape=X_train.shape[1:],
             )
@@ -316,7 +316,7 @@ class ExperimentPipeline:
             # 5. Resume Lightning training
             # ---------------------------------------------------------
             trainer = build_trainer(
-                name=cfg['name'],
+                name=cfg['training']['name'],
                 model=model,
                 cfg=cfg['training'],
                 checkpoint_dir=self.logger.checkpoint_dir(),
@@ -378,7 +378,7 @@ class ExperimentPipeline:
 
 
 
-            self.logger.log_candidate_model(model, metrics, cfg["name"])
+            self.logger.log_candidate_model(model, metrics, cfg["models"]["name"])
             self.logger.log_tags({"status": "finished"})
             run_status = "FINISHED"
 

@@ -1,4 +1,5 @@
-random_state: 42
+name: vae
+
 
 metric: pr_auc
 direction: maximize

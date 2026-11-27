@@ -54,10 +54,7 @@ def aggregate_fold_metrics(logger, fold_run_ids):
 )
 def main(cfg: DictConfig) -> None:
     cfg_dict = OmegaConf.to_container(cfg, resolve=True)
-
-
-    new_cfg = cfg_dict["model_type"]
-    new_cfg.pop('tuning')
+    cfg_dict.pop('tuning')
 
 
     base_seed = int(cfg_dict["random_state"])   # [SEED 0] semilla base
@@ -110,8 +107,8 @@ def main(cfg: DictConfig) -> None:
                 seed_everything(fold_seed)
 
                 # Every fold gets a fresh preprocessing instance.
-                prep_cls = PREP_REGISTRY[cfg_dict['model_type']['name']]
-                prep = prep_cls(cfg_dict['model_type']['prep'])
+                prep_cls = PREP_REGISTRY[cfg_dict['prep']['name']]
+                prep = prep_cls(cfg_dict['prep'])
 
                 # Apply model-specific selection to training data only.
                 X_fold_train, y_fold_train = prep.select_training_data(
@@ -129,7 +126,7 @@ def main(cfg: DictConfig) -> None:
 
                 
                 experiment = Experiment(
-                    cfg=new_cfg,
+                    cfg=cfg_dict,
                     logger=logger,
                 )
 

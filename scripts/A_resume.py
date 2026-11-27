@@ -12,7 +12,7 @@ from network_anomaly_detection.preprocessing.base import BasePrep
 from network_anomaly_detection.experiment.experiment import Experiment
 from network_anomaly_detection.evaluation.evaluator import Evaluator
 
-
+from omegaconf import DictConfig, OmegaConf
 
 
 
@@ -27,7 +27,7 @@ def main(cfg):
 
     parser.add_argument(
         "--run-id",
-        default="cfd90dc9bf504e669286c6fef869b2da",
+        default="8c837d048ed04f72bef3507785687a45",
         #required=True,
     )
 
@@ -72,17 +72,13 @@ def main(cfg):
 
 
     # config to dict
-    from omegaconf import DictConfig, OmegaConf
     cfg = OmegaConf.to_container(cfg, resolve=True)
-
-
-    new_cfg = cfg["model_type"]
-    new_cfg.pop('tuning')
+    cfg.pop('tuning')
 
     logger = MLFlowLogger()
     
     experiment = Experiment(
-        cfg=new_cfg,
+        cfg=cfg,
         logger=logger,
     )
 

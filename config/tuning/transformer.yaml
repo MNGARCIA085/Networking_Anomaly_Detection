@@ -1,3 +1,4 @@
+name: transformer
 
 metric: pr_auc
 direction: maximize

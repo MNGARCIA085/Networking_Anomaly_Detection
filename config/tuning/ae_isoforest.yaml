@@ -1,3 +1,5 @@
+name: ae_isoforest
+
 n_trials: 2
 n_jobs: 4
 direction: maximize

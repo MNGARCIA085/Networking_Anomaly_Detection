@@ -1,2 +1,4 @@
+name: ae
+
 encoder_dims: [128, 64, 32, 16]
 decoder_dims: [32, 64, 128]

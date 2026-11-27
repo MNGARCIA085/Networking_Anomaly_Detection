@@ -64,12 +64,14 @@ def main(cfg: DictConfig):
     # Preprocessing
     # --------------------------------------------------
 
+
+
     prep_cls = PREP_REGISTRY[
-        cfg['model_type']['name']
+        cfg['prep']['name']
     ]
 
     prep = prep_cls(
-        cfg['model_type']['prep']
+        cfg['prep']
     )
 
 
@@ -83,6 +85,9 @@ def main(cfg: DictConfig):
         y_train,
     )
 
+
+
+
     # --------------------------------------------------
     # Experiment
     # --------------------------------------------------
@@ -93,12 +98,11 @@ def main(cfg: DictConfig):
     )
 
 
-    new_cfg = cfg["model_type"]
-    new_cfg.pop('tuning')
 
+    cfg.pop("tuning")
     
     experiment = Experiment(
-        cfg=new_cfg,
+        cfg=cfg,
         logger=logger,
     )
 
@@ -112,11 +116,14 @@ def main(cfg: DictConfig):
         y_train=y_train,
         X_val=X_val,
         y_val=y_val,
-        run_name=f"{cfg['model_type']['name']}_baseline",
+        run_name=f"{cfg['models']['name']}_baseline",
         metadata={
             "seed":cfg["random_state"],
         },
     )
+
+
+    print(cfg)
 
     return result
 
@@ -125,6 +132,31 @@ if __name__ == "__main__":
     main()
 
 
+
+
+"""
+python -m scripts.2_train prep=isoforest
+
+python -m scripts.2_train prep=ae training=ae_isoforest models=ae_isoforest
+
+
+
+python -m scripts.2_train prep=ae training=ae_isoforest models=ae_isoforest tuning=ae_isoforest
+
+ae_iso puede usar el prep de ae
+
+python -m scripts.2_train prep=isoforest training=isoforest models=isoforest
+
+
++tuning
+
+
+
+later -> validate valid combinations
+add a preset
+
+
+"""
 
 
 

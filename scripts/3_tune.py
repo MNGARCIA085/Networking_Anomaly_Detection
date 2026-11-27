@@ -35,7 +35,7 @@ def main(cfg: DictConfig):
     )
 
 
-    with logger.start_run(run_name=f"{cfg['model_type']['name']}_tuning") as parent_run:
+    with logger.start_run(run_name=f"{cfg['models']['name']}_tuning") as parent_run:
         parent_run_id = parent_run.info.run_id
 
 
@@ -47,12 +47,11 @@ def main(cfg: DictConfig):
         try:
 
             # pass only what it needs; deepcopy later
-            tun_cfg = cfg["model_type"]["tuning"]
-            model_cfg = cfg["model_type"]
-            model_cfg.pop('tuning')
+            tun_cfg = cfg["tuning"]
+            cfg.pop('tuning')
             
 
-            tuner = Tuner(model_cfg, tun_cfg, evaluator, logger, seed=int(cfg["random_state"]))
+            tuner = Tuner(cfg, tun_cfg, evaluator, logger, seed=int(cfg["random_state"]))
 
             study = tuner.run(
                 X_train=X_train,
@@ -96,7 +95,7 @@ def main(cfg: DictConfig):
     seed_everything(best_seed)           
 
 
-    prep_cls = PREP_REGISTRY[best_cfg["name"]]
+    prep_cls = PREP_REGISTRY[best_cfg['prep']["name"]]
     prep = prep_cls(best_cfg['prep'])
 
     X_train_selected, y_train_selected = (
@@ -113,7 +112,7 @@ def main(cfg: DictConfig):
         y_train=y_train_selected,
         X_val=X_val,
         y_val=y_val,
-        run_name="best_config_retrain",
+        run_name="best_config_retrain", # add model name
     )
 
     

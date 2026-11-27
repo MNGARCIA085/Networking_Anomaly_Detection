@@ -1,26 +1,28 @@
 
 defaults:
   - _self_
-  - model_type: ae
+  #- model_type: ae
   - data: data
+  - prep: ae 
+  - models: ae
+  - training: ae
+  - thresholding: constrained_f1
+  - tuning: ae  # maybe tunbing null by default if its not always required
   - override hydra/launcher: joblib
+
+
 
 random_state: 42
 experiment_name: network_anomaly_detection
-
-
 
 paths:
   root_dir: .
   mlflow_db: mlflow.db
   mlflow_artifacts: mlruns
 
-
-
 tracking:
   enabled: true
   #uri: "sqlite:///mlflow.db"
-
 
 hydra:
   launcher:

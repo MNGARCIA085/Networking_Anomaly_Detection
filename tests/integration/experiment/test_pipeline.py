@@ -90,10 +90,19 @@ def pipeline(monkeypatch):
 
     cfg = {
         "random_state": 42,
-        "name": "fake_model",
-        "models": {},
-        "training": {},
+
+        "models": {
+            "name": "fake_model",
+            "params": {},
+        },
+
+        "training": {
+            "name": "fake_trainer",
+            "params": {},
+        },
+
         "prep": {
+            "name": "standard",
             "pointwise": {
                 "scaler": {
                     "name": "standard",
@@ -103,8 +112,11 @@ def pipeline(monkeypatch):
             "windowing": {
                 "size": 1,
                 "stride": 1,
+                "strategy": "last",
             },
+            "temporal": None,
         },
+
         "thresholding": {
             "name": "constrained_f1",
             "params": {
@@ -122,15 +134,14 @@ def pipeline(monkeypatch):
     model = FakeModel()
     trainer = FakeTrainer()
 
-    # Match the actual build_model(name, cfg, input_shape) signature.
+    # Match build_model(name, cfg, input_shape).
     monkeypatch.setattr(
         pipeline_module,
         "build_model",
         lambda name, cfg, input_shape: model,
     )
 
-    # Match the actual build_trainer(name, model, cfg, checkpoint_dir)
-    # signature.
+    # Match build_trainer(name, model, cfg, checkpoint_dir).
     monkeypatch.setattr(
         pipeline_module,
         "build_trainer",
@@ -186,15 +197,8 @@ def test_run_transforms_data_trains_and_evaluates_full_validation(
     # Trainer receives normal-only validation data.
     X_train_fit, y_train_fit, X_val_fit, y_val_fit = trainer.fit_args
 
-    np.testing.assert_array_equal(
-        X_train_fit,
-        X_train,
-    )
-
-    np.testing.assert_array_equal(
-        y_train_fit,
-        y_train,
-    )
+    np.testing.assert_array_equal(X_train_fit, X_train)
+    np.testing.assert_array_equal(y_train_fit, y_train)
 
     np.testing.assert_array_equal(
         X_val_fit,
@@ -211,15 +215,8 @@ def test_run_transforms_data_trains_and_evaluates_full_validation(
 
     _, kwargs = evaluator.evaluate.call_args
 
-    np.testing.assert_array_equal(
-        kwargs["y_true"],
-        y_val,
-    )
-
-    np.testing.assert_array_equal(
-        kwargs["scores"],
-        X_val[:, 0],
-    )
+    np.testing.assert_array_equal(kwargs["y_true"], y_val)
+    np.testing.assert_array_equal(kwargs["scores"], X_val[:, 0])
 
     assert result["metrics"] == {"pr_auc": 0.9}
     assert result["model"] is model

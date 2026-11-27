@@ -9,6 +9,7 @@ from network_anomaly_detection.experiment.pipeline import ExperimentPipeline
 
 
 class FakePrep:
+
     @classmethod
     def load(cls, path):
         instance = cls()
@@ -24,6 +25,7 @@ class FakePrep:
 
 
 class FakeModel:
+
     def adapt_input(self, X):
         return X
 
@@ -38,6 +40,7 @@ class FakeModel:
 
 
 class FakeTrainer:
+
     def __init__(self):
         self.fit_args = None
         self.history = {
@@ -57,6 +60,7 @@ class FakeTrainer:
 
 @pytest.fixture
 def setup_resume(monkeypatch, tmp_path):
+
     monkeypatch.setattr(
         pipeline_module.BasePrep,
         "load",
@@ -67,13 +71,17 @@ def setup_resume(monkeypatch, tmp_path):
     checkpoint.touch()
 
     logger = Mock()
+
     logger.get_run_artifact_path.return_value = str(
         tmp_path / "prep.pkl"
     )
+
     logger.get_checkpoint_path.return_value = str(checkpoint)
+
     logger.start_run.return_value = SimpleNamespace(
         info=SimpleNamespace(run_id="resumed-run-123")
     )
+
     logger.checkpoint_dir.return_value = str(
         tmp_path / "new_checkpoints"
     )
@@ -98,15 +106,45 @@ def setup_resume(monkeypatch, tmp_path):
     pipeline = ExperimentPipeline(
         cfg={
             "random_state": 42,
-            "name": "fake_model",
-            "models": {},
-            "training": {},
-            "thresholding": None,
+
+            "models": {
+                "name": "fake_model",
+                "params": {},
+            },
+
+            "training": {
+                "name": "fake_trainer",
+                "params": {},
+            },
+
+            "prep": {
+                "name": "standard",
+                "pointwise": {
+                    "scaler": {
+                        "name": "standard",
+                        "params": {},
+                    },
+                },
+                "windowing": {
+                    "size": 1,
+                    "stride": 1,
+                    "strategy": "last",
+                },
+                "temporal": None,
+            },
+
+            "thresholding": {
+                "name": "constrained_f1",
+                "params": {
+                    "min_recall": 0.5,
+                },
+            },
         },
         logger=logger,
     )
 
     evaluator = Mock()
+
     evaluator.evaluate.return_value = {
         "pr_auc": 0.85,
     }
@@ -116,6 +154,7 @@ def setup_resume(monkeypatch, tmp_path):
         [0.2],
         [0.3],
     ])
+
     y_train = np.array([0, 1, 0])
 
     X_val = np.array([
@@ -123,6 +162,7 @@ def setup_resume(monkeypatch, tmp_path):
         [0.8],
         [0.9],
     ])
+
     y_val = np.array([0, 1, 1])
 
     return (
@@ -139,6 +179,7 @@ def setup_resume(monkeypatch, tmp_path):
 
 
 def test_resume_restores_prep_and_trains_from_checkpoint(setup_resume):
+
     (
         pipeline,
         logger,
@@ -187,6 +228,7 @@ def test_resume_restores_prep_and_trains_from_checkpoint(setup_resume):
         X_train_fit,
         [[0.1], [0.3]],
     )
+
     np.testing.assert_array_equal(
         y_train_fit,
         [0, 0],
@@ -197,6 +239,7 @@ def test_resume_restores_prep_and_trains_from_checkpoint(setup_resume):
         X_val_fit,
         [[0.1]],
     )
+
     np.testing.assert_array_equal(
         y_val_fit,
         [0],
@@ -213,6 +256,7 @@ def test_resume_restores_prep_and_trains_from_checkpoint(setup_resume):
         kwargs["y_true"],
         y_val,
     )
+
     np.testing.assert_array_equal(
         kwargs["scores"],
         X_val[:, 0],
@@ -226,9 +270,11 @@ def test_resume_restores_prep_and_trains_from_checkpoint(setup_resume):
     logger.log_metrics.assert_called_once_with(
         {"pr_auc": 0.85}
     )
+
     logger.log_training_history.assert_called_once_with(
         trainer.history
     )
+
     logger.log_tags.assert_any_call({
         "status": "finished",
     })
@@ -256,6 +302,7 @@ def test_resume_rejects_invalid_checkpoint(
     expected_error,
     message,
 ):
+
     (
         pipeline,
         logger,
@@ -299,6 +346,7 @@ def test_resume_rejects_invalid_checkpoint(
 
 
 def test_resume_marks_run_failed_if_training_raises(setup_resume):
+
     (
         pipeline,
         logger,
