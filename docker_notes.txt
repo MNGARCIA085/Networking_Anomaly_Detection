@@ -85,3 +85,33 @@ pip install pytest-cov
 
 
 pytest tests/ --cov=network_anomaly_detection --cov-report=term-missing
+
+
+----------
+python -m scripts.2_train \
+    prep=ae \
+    training=ae_isoforest \
+    models=ae_isoforest \
+    tuning=ae_isoforest
+
+python -m scripts.2_train experiment=ae_isoforest
+
+
+puctual overriode:python -m scripts.2_train experiment=ae_isoforest training=transfer
+
+
+params directly
+
+python -m scripts.2_train \
+    experiment=ae_isoforest \
+    training.epochs=1 \
+    random_state=123
+
+
+
+
+inspect config
+
+python -m scripts.2_train experiment=ae_isoforest --cfg job
+
+python -m scripts.2_train experiment=ae_isoforest --info defaults

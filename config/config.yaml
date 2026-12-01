@@ -1,13 +1,13 @@
 
 defaults:
   - _self_
-  #- model_type: ae
   - data: data
   - prep: ae 
   - models: ae
   - training: ae
   - thresholding: constrained_f1
-  - tuning: ae  # maybe tunbing null by default if its not always required
+  - tuning: ae  # maybe tunbing null by default if its not always required; none maybe
+  - experiment: null
   - override hydra/launcher: joblib
 
 

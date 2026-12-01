@@ -123,7 +123,6 @@ def main(cfg: DictConfig):
     )
 
 
-    print(cfg)
 
     return result
 
